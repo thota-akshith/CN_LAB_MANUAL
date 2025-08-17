@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Computer Network Lab</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <h1> COMPUTER NETWORK LAB MANUAL </h1>
+    <p>SELECT A PROGRAM TO VIEW CODE</p>
+  </header>
+
+  <div class="container">
+    <!-- Program List -->
+    <ul class="program-list" id="programList">
+      <li onclick="showDetails('program1')">1. Framing Methods</li>
+      <li onclick="showDetails('program2')">2. CRC Code Computation</li>
+      <li onclick="showDetails('program3')">3. Sliding Window & Go-Back-N</li>
+      <li onclick="showDetails('program4')">4. Dijkstra's Algorithm</li>
+      <li onclick="showDetails('program5')">5. Broadcast Tree</li>
+      <li onclick="showDetails('program6')">6. Distance Vector Routing</li>
+      <li onclick="showDetails('program7')">7. Data Encryption & Decryption</li>
+      <li onclick="showDetails('program8')">8. Leaky Bucket Algorithm</li>
+      <li onclick="showDetails('program9')">9. Frame Sorting in Buffer</li>
+      <li onclick="showDetails('program10')">10. Wireshark & NS2 Simulations</li>
+    </ul>
+
+    <!-- Program 1 -->
+    <div class="program-details" id="program1">
+      <h2>Framing Methods</h2>
+      <p>Three classic techniques: <b>Bit Stuffing</b>, <b>Character Counting</b>, and <b>Character Stuffing</b>.</p>
+
+      <h3>1) Bit Stuffing (HDLC Rule)</h3>
+      <pre><code>
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+void main()
+{
+    int a[20], b[30], i, j, k, count, n;
+    printf("Enter frame length: ");
+    scanf("%d", &n);
+
+    printf("Enter input frame (0's & 1's only):\n");
+    for (i = 0; i < n; i++)
+        scanf("%d", &a[i]);
+
+    i = 0;
+    j = 0;
+
+    while (i < n)
+    {
+        b[j] = a[i];
+
+        if (a[i] == 1)
+        {
+            count = 1;
+            for (k = i + 1; a[k] == 1 && k < n && count < 5; k++)
+            {
+                j++;
+                b[j] = a[k];
+                count++;
+            }
+
+            if (count == 5)
+            {
+                j++;
+                b[j] = 0; // Stuff a 0 after five consecutive 1s
+            }
+
+            i = k;
+            j++;
+        }
+        else
+        {
+            i++;
+            j++;
+        }
+    }
+
+    printf("After stuffing the frame is:\n");
+    for (i = 0; i < j; i++)
+    {
+        printf("%d", b[i]);
+    }
+}
+<a href="programs/bit_stuffing.c" download><button>&DownArrow; download bit stuffing</button></a>
+      </code></pre>
+
+      <h3>2) Character Counting</h3>
+      <pre><code>
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+// Function to frame the message (simple character count-based framing)
+void frame_message(char *message, char *frame_message) {
+    int i = 0, count = 0;
+    char temp[200] = "";
+    while (message[i] != '\0') {
+        if (message[i] != ' ') {
+            count++;
+            strncat(temp, &message[i], 1);
+        } else {
+            char count_str[10];
+            sprintf(count_str, "%d", count + 1);
+            strcat(temp, count_str);
+            count = 0;
+        }
+        i++;
+    }
+    // Append last word's count
+    char count_str[10];
+    sprintf(count_str, "%d", count + 1);
+    strcat(temp, count_str);
+    strcpy(frame_message, temp);
+}
+
+// Function to extract the message from the framed version
+void extract_message(char *frame_message, char *message) {
+    int i = 0, j = 0;
+    while (frame_message[i] != '\0') {
+        if ((frame_message[i] == 'b' && frame_message[i + 1] == 'y') ||
+            (frame_message[i] == ' ' || frame_message[i + 1] == '0')) {
+            i++;
+            continue;
+        }
+        message[j] = frame_message[i];
+        i++;
+        j++;
+    }
+    message[j] = '\0';
+}
+
+int main() {
+    char message[200], framed_message[250], extracted_message[200];
+
+    // Sender side
+    printf("Enter the message to send: ");
+    fgets(message, sizeof(message), stdin);
+    message[strcspn(message, "\n")] = '\0'; // Remove newline
+
+    frame_message(message, framed_message);
+    printf("Framed message (sent): %s\n", framed_message);
+
+    // Receiver side
+    extract_message(framed_message, extracted_message);
+    printf("Extracted message (received): %s\n", extracted_message);
+
+    return 0;
+}
+      </code></pre>
+
+      <h3>3) Character Stuffing</h3>
+      <pre><code>
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+int main() {
+    int i = 0, j = 0, n, pos;
+    char a[20], b[50], ch;
+
+    printf("Enter string:\n");
+    scanf("%s", a);
+
+    n = strlen(a);
+
+    printf("Enter position:\n");
+    scanf("%d", &pos);
+
+    while (pos > n || pos < 1) {
+        printf("Invalid position, enter again:\n");
+        scanf("%d", &pos);
+    }
+
+    printf("Enter the character to insert:\n");
+    scanf(" %c", &ch);  // Note the space before %c to consume any leftover newline
+
+    // Start stuffing with a header
+    b[0] = 'd';
+    b[1] = 'i';
+    b[2] = 'o';
+    b[3] = 's';
+    b[4] = 'l';
+    b[5] = 'x';
+    j = 6;
+
+    while (i < n) {
+        if (i == pos - 1) {
+            // Insert stuffing sequence at specified position
+            b[j++] = 'd';
+            b[j++] = 'e';
+            b[j++] = 'o';
+            b[j++] = 'd';
+            b[j++] = 'h';
+            b[j++] = 'd';
+            b[j++] = 'o';
+            b[j++] = 'e';
+        }
+
+        b[j++] = a[i++];
+    }
+
+    // Optionally, add a trailer
+    b[j++] = 'd';
+    b[j++] = 'e';
+    b[j++] = 'o';
+    b[j++] = 'd';
+    b[j++] = 'h';
+    b[j++] = 'd';
+    b[j++] = 'o';
+    b[j++] = 'e';
+    b[j] = '\0';
+
+    printf("In frame after stuffing:\n");
+    printf("%s\n", b);
+
+    return 0;
+}
+      </code></pre>
+
+      <button class="back-button" onclick="goBack()">⬅ Back</button>
+    </div>
+
+    <!-- Program 2 -->
+    <div class="program-details" id="program2">
+      <h2>CRC Code Computation</h2>
+      <pre><code>
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+void xorOperation(char *dividend, char *divisor, int pos) {
+    for (int i = 0; divisor[i] != '\0'; i++) {
+        dividend[pos + i] = (dividend[pos + i] == divisor[i]) ? '0' : '1';
+    }
+}
+
+int main() {
+    char data[100], divisor[30], dividend[130];
+    int dataLen, divisorLen, i;
+
+    printf("Enter Data: ");
+    scanf("%s", data);
+    printf("Enter Divisor: ");
+    scanf("%s", divisor);
+
+    dataLen = strlen(data);
+    divisorLen = strlen(divisor);
+
+    strcpy(dividend, data);
+    for (i = 0; i &lt; divisorLen - 1; i++)
+        strcat(dividend, "0");
+
+    for (i = 0; i &lt; dataLen; i++) {
+        if (dividend[i] == '1')
+            xorOperation(dividend, divisor, i);
+    }
+
+    printf("CRC Remainder: %s\n", dividend + dataLen);
+    return 0;
+}
+      </code></pre>
+      <button class="back-button" onclick="goBack()">⬅ Back</button>
+    </div>
+
+    <!-- Program 3 -->
+    <div class="program-details" id="program3">
+      <h2>Sliding Window & Go-Back-N</h2>
+      <pre><code>
+#include &lt;stdio.h&gt;
+
+int main() {
+    int frames, window, i;
+
+    printf("Enter number of frames: ");
+    scanf("%d", &frames);
+    printf("Enter window size: ");
+    scanf("%d", &window);
+
+    printf("Frames sent:\n");
+    for (i = 1; i &lt;= frames; i++) {
+        printf("Frame %d sent\n", i);
+        if (i % window == 0) {
+            printf("-- Acknowledgement received for frames up to %d --\n", i);
+        }
+    }
+    return 0;
+}
+      </code></pre>
+      <button class="back-button" onclick="goBack()">⬅ Back</button>
+    </div>
+
+    <!-- Program 4 -->
+    <div class="program-details" id="program4">
+      <h2>Dijkstra's Algorithm</h2>
+      <pre><code>
+#include &lt;stdio.h&gt;
+
+#define INF 999
+
+int main() {
+    int n, cost[10][10], dist[10], visited[10] = {0}, i, j, count, min, u;
+    printf("Enter number of nodes: ");
+    scanf("%d", &n);
+
+    printf("Enter cost matrix:\n");
+    for (i = 0; i &lt; n; i++) {
+        for (j = 0; j &lt; n; j++) {
+            scanf("%d", &cost[i][j]);
+            if (cost[i][j] == 0) cost[i][j] = INF;
+        }
+    }
+
+    dist[0] = 0;
+    for (i = 1; i &lt; n; i++) dist[i] = cost[0][i];
+
+    visited[0] = 1;
+    count = 1;
+
+    while (count &lt; n) {
+        min = INF;
+        for (i = 0; i &lt; n; i++)
+            if (!visited[i] && dist[i] &lt; min) {
+                min = dist[i];
+                u = i;
+            }
+        visited[u] = 1;
+        count++;
+        for (i = 0; i &lt; n; i++)
+            if (!visited[i] && dist[i] &gt; dist[u] + cost[u][i])
+                dist[i] = dist[u] + cost[u][i];
+    }
+
+    printf("Shortest distances from source:\n");
+    for (i = 0; i &lt; n; i++) printf("%d\t", dist[i]);
+    return 0;
+}
+      </code></pre>
+      <button class="back-button" onclick="goBack()">⬅ Back</button>
+    </div>
+
+    <!-- Program 5 -->
+    <div class="program-details" id="program5">
+      <h2>Broadcast Tree</h2>
+      <pre><code>
+#include &lt;stdio.h&gt;
+
+int main() {
+    int nodes, i;
+    printf("Enter number of nodes: ");
+    scanf("%d", &nodes);
+
+    printf("Broadcast tree spanning from node 1:\n");
+    for (i = 2; i &lt;= nodes; i++) {
+        printf("1 --&gt; %d\n", i);
+    }
+    return 0;
+}
+      </code></pre>
+      <button class="back-button" onclick="goBack()">⬅ Back</button>
+    </div>
+
+    <!-- Program 6 -->
+    <div class="program-details" id="program6">
+      <h2>Distance Vector Routing</h2>
+      <pre><code>
+#include &lt;stdio.h&gt;
+
+#define INF 999
+#define N 10
+
+int main() {
+    int cost[N][N], dist[N][N], n, i, j, k;
+
+    printf("Enter number of nodes: ");
+    scanf("%d", &n);
+
+    printf("Enter cost matrix:\n");
+    for (i = 0; i &lt; n; i++) {
+        for (j = 0; j &lt; n; j++) {
+            scanf("%d", &cost[i][j]);
+            dist[i][j] = cost[i][j];
+        }
+    }
+
+    for (k = 0; k &lt; n; k++) {
+        for (i = 0; i &lt; n; i++) {
+            for (j = 0; j &lt; n; j++) {
+                if (dist[i][j] &gt; dist[i][k] + dist[k][j])
+                    dist[i][j] = dist[i][k] + dist[k][j];
+            }
+        }
+    }
+
+    printf("Distance table:\n");
+    for (i = 0; i &lt; n; i++) {
+        for (j = 0; j &lt; n; j++) {
+            printf("%d\t", dist[i][j]);
+        }
+        printf("\n");
+    }
+    return 0;
+}
+      </code></pre>
+      <button class="back-button" onclick="goBack()">⬅ Back</button>
+    </div>
+
+    <!-- Program 7 -->
+    <div class="program-details" id="program7">
+      <h2>Data Encryption & Decryption</h2>
+      <pre><code>
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+int main() {
+    char msg[100];
+    int i, key;
+
+    printf("Enter message: ");
+    scanf("%s", msg);
+    printf("Enter key: ");
+    scanf("%d", &key);
+
+    for (i = 0; msg[i] != '\0'; i++) {
+        msg[i] = msg[i] + key;
+    }
+    printf("Encrypted: %s\n", msg);
+
+    for (i = 0; msg[i] != '\0'; i++) {
+        msg[i] = msg[i] - key;
+    }
+    printf("Decrypted: %s\n", msg);
+    return 0;
+}
+      </code></pre>
+      <button class="back-button" onclick="goBack()">⬅ Back</button>
+    </div>
+
+    <!-- Program 8 -->
+    <div class="program-details" id="program8">
+      <h2>Leaky Bucket Algorithm</h2>
+      <pre><code>
+#include &lt;stdio.h&gt;
+
+int main() {
+    int bucketSize, outputRate, input, storage = 0, n, i;
+
+    printf("Enter bucket size: ");
+    scanf("%d", &bucketSize);
+    printf("Enter output rate: ");
+    scanf("%d", &outputRate);
+    printf("Enter number of packets: ");
+    scanf("%d", &n);
+
+    for (i = 0; i &lt; n; i++) {
+        printf("Enter packet size: ");
+        scanf("%d", &input);
+
+        if (storage + input &gt; bucketSize) {
+            printf("Packet dropped!\n");
+        } else {
+            storage += input;
+            printf("Packet accepted, storage = %d\n", storage);
+        }
+
+        if (storage &gt; outputRate) {
+            storage -= outputRate;
+        } else {
+            storage = 0;
+        }
+        printf("After output, storage = %d\n", storage);
+    }
+    return 0;
+}
+      </code></pre>
+      <button class="back-button" onclick="goBack()">⬅ Back</button>
+    </div>
+
+    <!-- Program 9 -->
+    <div class="program-details" id="program9">
+      <h2>Frame Sorting in Buffer</h2>
+      <pre><code>
+#include &lt;stdio.h&gt;
+
+int main() {
+    int frames[10], n, i, j, temp;
+
+    printf("Enter number of frames: ");
+    scanf("%d", &n);
+
+    printf("Enter frame numbers: ");
+    for (i = 0; i &lt; n; i++) scanf("%d", &frames[i]);
+
+    for (i = 0; i &lt; n - 1; i++) {
+        for (j = i + 1; j &lt; n; j++) {
+            if (frames[i] &gt; frames[j]) {
+                temp = frames[i];
+                frames[i] = frames[j];
+                frames[j] = temp;
+            }
+        }
+    }
+
+    printf("Sorted frames: ");
+    for (i = 0; i &lt; n; i++) printf("%d ", frames[i]);
+
+    return 0;
+}
+      </code></pre>
+      <button class="back-button" onclick="goBack()">⬅ Back</button>
+    </div>
+
+    <!-- Program 10 -->
+    <div class="program-details" id="program10">
+      <h2>Wireshark & NS2 Simulations</h2>
+      <p>This program involves practical network analysis using Wireshark and NS2.</p>
+      <pre><code>
+// Wireshark: Capture packets, analyze TCP/UDP headers
+// NS2: Write .tcl simulation scripts, run them, and visualize outputs
+
+// No fixed C code, but you can provide analysis and observations
+      </code></pre>
+      <button class="back-button" onclick="goBack()">⬅ Back</button>
+    </div>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

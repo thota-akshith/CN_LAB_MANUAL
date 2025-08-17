@@ -1,0 +1,122 @@
+/* ---------- General Reset ---------- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Fira Code", "Courier New", monospace;
+}
+
+/* ---------- Body ---------- */
+body {
+  background: #0d1117;
+  color: #e6edf3;
+  line-height: 1.6;
+  font-size: 16px;
+}
+
+/* ---------- Header ---------- */
+header {
+  text-align: center;
+  padding: 2rem;
+  background: linear-gradient(135deg, #1f2937, #111827);
+  border-bottom: 2px solid #2563eb;
+}
+header h1 {
+  font-size: 2.5rem;
+  color: #3b82f6;
+}
+header p {
+  font-size: 1.1rem;
+  color: #9ca3af;
+  margin-top: 0.5rem;
+}
+
+/* ---------- Container ---------- */
+.container {
+  display: flex;
+  max-width: 1200px;
+  margin: 2rem auto;
+  gap: 2rem;
+  padding: 0 1rem;
+}
+
+/* ---------- Program List (Sidebar) ---------- */
+.program-list {
+  flex: 1;
+  list-style: none;
+  background: #161b22;
+  padding: 1rem;
+  border-radius: 12px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.5);
+}
+.program-list li {
+  padding: 0.8rem 1rem;
+  margin: 0.4rem 0;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+.program-list li:hover {
+  background: #2563eb;
+  color: #fff;
+  transform: translateX(5px);
+}
+
+/* ---------- Program Details (Content Area) ---------- */
+.program-details {
+  flex: 3;
+  display: none;
+  background: #161b22;
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 0 15px rgba(0,0,0,0.6);
+  animation: fadeIn 0.3s ease;
+}
+.program-details h2 {
+  color: #3b82f6;
+  margin-bottom: 1rem;
+}
+.program-details h3 {
+  margin-top: 1.5rem;
+  color: #10b981;
+}
+.program-details p {
+  margin-bottom: 1rem;
+  color: #d1d5db;
+}
+
+/* ---------- Code Blocks ---------- */
+pre {
+  background: #0d1117;
+  border: 1px solid #2563eb;
+  padding: 1rem;
+  border-radius: 10px;
+  overflow-x: auto;
+  margin: 1rem 0;
+  font-size: 14px;
+}
+pre code {
+  color: #facc15; /* yellowish code color */
+}
+
+/* ---------- Buttons ---------- */
+button, .back-button {
+  background: #2563eb;
+  border: none;
+  padding: 0.6rem 1.2rem;
+  border-radius: 8px;
+  color: #fff;
+  cursor: pointer;
+  margin-top: 1rem;
+  transition: all 0.2s ease;
+}
+button:hover, .back-button:hover {
+  background: #1e40af;
+  transform: scale(1.05);
+}
+
+/* ---------- Animations ---------- */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(10px); }
+} 
